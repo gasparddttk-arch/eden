@@ -44,7 +44,7 @@ const Rail={last:null,
  place(first){const R=$('.rail[data-live]');if(!R)return;const n=new Date,m=n.getHours()*60+n.getMinutes(),top=R.getBoundingClientRect().top,P=$$('.row[data-m]',R).map(e=>{const c=$('.chk',e).getBoundingClientRect();return[+e.dataset.m,c.top+c.height/2-top]});$('.sun',R).hidden=$('.past',R).hidden=!P.length;if(!P.length)return;
   const a=P[0],z=P[P.length-1];let y;if(m<=a[0])y=a[1]-Math.min(14,(a[0]-m)/6);else if(m>=z[0])y=z[1]+Math.min(R.offsetHeight-z[1]-4,Math.max(0,(m-z[0])/3));else for(let i=1;i<P.length;i++)if(m<P[i][0]){const[p,q]=[P[i-1],P[i]];y=p[1]+(q[1]-p[1])*(m-p[0])/(q[0]-p[0]);break}
   for(const[t,q]of P){if(t>m&&y>q-19)y=Math.min(y,q-19);if(t<=m&&y<q+19)y=q+19}const nx=P.find(x=>x[0]>m);if(nx&&y>nx[1]-12)y=nx[1]-12;
-  const s=$('.sun',R),p=$('.past',R),near=P.some(x=>Math.abs(x[1]-y)<17);R.style.setProperty('--sun',tint(m));s.style.top=y+'px';p.style.height=Math.max(0,y-18)+'px';$('time',s).textContent=near?'':heure(hhmm(m));
+  const s=$('.sun',R),p=$('.past',R),near=$$('.row>time',R).some(e=>{if(!e.textContent.trim())return false;const c=e.getBoundingClientRect();return Math.abs(c.top+c.height/2-top-y)<19});R.style.setProperty('--sun',tint(m));s.style.top=y+'px';p.style.height=Math.max(0,y-18)+'px';$('time',s).textContent=near?'':heure(hhmm(m));
   if(first){move(s,[{top:P[0][1]-14+'px',opacity:0},{opacity:1,offset:.25},{top:y+'px',opacity:1}],{duration:900});move(p,[{height:0},{height:p.style.height}],{duration:900})}}};
 
 /* La transformation : l'élément touché devient la fiche, et la fiche redevient l'élément.
