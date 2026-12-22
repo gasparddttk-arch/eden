@@ -14,7 +14,9 @@ const Store={
  all(kind){const o=[];for(const x of this.items.values())if(x.kind===kind&&!x.deleted)o.push({id:x.id,...x.data});return o},
  get(id){const x=this.items.get(id);return x&&!x.deleted?{id:x.id,...x.data}:null},
  kind(id){return this.items.get(id)?.kind},
- put(kind,data,id=uid()){const{id:_,...d}=data,old=this.items.get(id);
+ /* La base refuse le caractère nul et les demi-émojis : on les retire avant tout. */
+ clean(v){if(typeof v==='string')return v.replace(/\u0000/g,'').replace(/[\ud800-\udbff](?![\udc00-\udfff])|(^|[^\ud800-\udbff])[\udc00-\udfff]/g,'$1');if(Array.isArray(v))return v.map(x=>this.clean(x));if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=this.clean(v[k]);return o}return v},
+ put(kind,data,id=uid()){const{id:_,...d0}=data,d=this.clean(d0),old=this.items.get(id);
   const x={id,kind,data:d,u:Math.max(Date.now(),(old?.u||0)+1),deleted:false,dirty:1};this.items.set(id,x);this.write(x);return id},
  set(id,patch){const x=this.items.get(id);if(!x)return false;const{id:_,...p}=patch;this.put(x.kind,{...x.data,...p},id);return true},
  del(id,back=false){const x=this.items.get(id);if(!x)return false;const n={...x,deleted:!back,u:Math.max(Date.now(),x.u+1),dirty:1};this.items.set(id,n);this.write(n);return true},
@@ -37,9 +39,12 @@ const Store={
  async api(path,o={}){const t=await this.token(),r=await fetch(this.cfg.url+path,{...o,headers:{apikey:this.cfg.key,Authorization:'Bearer '+t,...o.headers}});if(!r.ok)throw Object.assign(new Error(`${r.status} ${(await r.text()).slice(0,200)}`),{status:r.status});return r},
  async sync(){if(!this.online)return;if(this.busy){this.again=true;return}this.busy=true;
   try{let n=0;
-   for(;;){const d=[...this.items.values()].filter(x=>x.dirty).slice(0,200);if(!d.length)break;
-    await this.api('/rest/v1/items?on_conflict=user_id,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(d.map(x=>({id:x.id,user_id:this.session.user,kind:x.kind,data:x.data,updated_ms:x.u,deleted:x.deleted})))});
-    for(const x of d){const c=this.items.get(x.id);if(c.u===x.u){const y={...c,dirty:0};this.items.set(x.id,y);await this.tx('items','readwrite',s=>s.put(y))}}if(++n>50)break}
+   this.skip??=new Set;
+   /* Un élément refusé ne bloque plus les autres : le lot est coupé en deux jusqu'à le trouver. */
+   const send=async l=>{try{await this.api('/rest/v1/items?on_conflict=user_id,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(l.map(x=>({id:x.id,user_id:this.session.user,kind:x.kind,data:this.clean(x.data),updated_ms:Math.round(x.u)||1,deleted:!!x.deleted})))});return l}catch(e){if(e.status!==400&&e.status!==413)throw e;if(l.length===1){this.skip.add(l[0].id);this.last=`${l[0].id} refusé : ${e.message}`;return[]}const m=l.length>>1;return[...await send(l.slice(0,m)),...await send(l.slice(m))]}};
+   for(;;){const d=[...this.items.values()].filter(x=>x.dirty&&!this.skip.has(x.id)).slice(0,60);if(!d.length)break;
+    const ok=await send(d);
+    for(const x of ok){const c=this.items.get(x.id);if(c.u===x.u){const y={...c,dirty:0};this.items.set(x.id,y);await this.tx('items','readwrite',s=>s.put(y))}}if(++n>50)break}
    let got=0;for(;;){const q=this.cursor?`&server_at=gte.${encodeURIComponent(this.cursor)}`:'';
     const rows=await(await this.api(`/rest/v1/items?select=id,kind,data,updated_ms,deleted,server_at&order=server_at.asc,id.asc&limit=500&offset=${got}${q}`)).json();const fresh=[];
     for(const r of rows){const c=this.items.get(r.id);if(!c||r.updated_ms>c.u){const x={id:r.id,kind:r.kind,data:r.data,u:r.updated_ms,deleted:r.deleted,dirty:0};this.items.set(r.id,x);fresh.push(x)}}
@@ -50,7 +55,7 @@ const Store={
   finally{this.busy=false;if(this.again){this.again=false;this.sync()}}},
  /* Fichiers : envoyés une fois, rapatriés à l'ouverture. */
  async files(){for(const x of this.items.values()){const f=x.data.file;if(x.deleted||!f||f.up)continue;const b=await this.blob(f.key);if(!b)continue;
-   await this.api(`/storage/v1/object/documents/${this.session.user}/${f.key}`,{method:'POST',headers:{'Content-Type':f.type||'application/octet-stream','x-upsert':'true'},body:b});
+   try{await this.api(`/storage/v1/object/documents/${this.session.user}/${f.key}`,{method:'POST',headers:{'Content-Type':f.type||'application/octet-stream','x-upsert':'true'},body:b})}catch(e){this.last=`fichier ${f.name} : ${e.message}`;continue}
    const c=this.items.get(x.id);if(c.data.file?.key===f.key)this.put(c.kind,{...c.data,file:{...f,up:1}},c.id)}},
  async file(item){const f=item.file;if(!f)return null;let b=await this.blob(f.key);if(b)return b;if(!f.up||!this.online)return null;
   b=await(await this.api(`/storage/v1/object/authenticated/documents/${this.session.user}/${f.key}`)).blob();await this.blob(f.key,b);return b},
