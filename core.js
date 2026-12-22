@@ -67,6 +67,16 @@ const ETAPES=['Lu','Récap au cahier','Exercice','Acquis'],ECART=[2,5,12,30,60],
 function advance(p,day=today()){const step=Math.min(4,(p.step||0)+1);return step===4?{step,n:0,due:addDays(day,ECART[0])}:{step,due:null}}
 function review(p,g,day=today()){if(g===0)return{step:2,n:0,due:null};const n=g===2?Math.min(ECART.length-1,(p.n||0)+1):p.n||0;return{n,due:addDays(day,g===2?ECART[n]:2)}}
 const partLeft=p=>TEMPS.slice(p.step||0).reduce((a,b)=>a+b,0);
+/* Un morceau de moins de deux pages rejoint son voisin ; `pp` retient la longueur de chaque partie. */
+function regroup(l,N){const o=[];l.forEach((p,k)=>{const n=Math.max(.5,(l[k+1]?.page??N+1)-p.page),z=o[o.length-1];if(z&&z.pp<2){z.pp+=n;z.plus=1}else o.push({...p,pp:n})});
+ if(o.length>1&&o[o.length-1].pp<2){const z=o.pop();o[o.length-1].pp+=z.pp;o[o.length-1].plus=1}return o.map(({plus,...p})=>({...p,title:plus?p.title.replace(/…?$/,'')+', et la suite':p.title}))}
+/* Temps d'une partie selon sa longueur, le rythme choisi et l'épreuve. */
+const poids=p=>Math.max(.35,Math.min(2.4,(p.pp||5.5)/5.5)),etapes=(p,f=1)=>TEMPS.map((t,k)=>k<(p.step||0)?0:t*poids(p)*f),partMin=(p,f=1)=>{const m=etapes(p,f).reduce((a,b)=>a+b,0);return m?Math.max(10,Math.round(m/5)*5):0};
+/* Ce qu'une séance couvre : de `c` à `c+m` minutes du travail restant sur la partie. */
+const GESTES=['Lire','Ficher','S\'exercer','Réciter'];
+function seance(p,f,c,m){const T=etapes(p,f),tot=T.reduce((a,b)=>a+b,0)||1,k=partMin(p,f)/tot;let at=0,pas=0;const g=[];T.forEach((t,i)=>{if(!t)return;const a=at,b=at+=t*k;if(b>c+2&&a<c+m-2)g.push(i);if(b<=c+m+2&&b>c+2)pas++});
+ const v=g.map((i,n)=>n?GESTES[i].toLowerCase():GESTES[i]);return{pas,geste:v.length>1?v.slice(0,-1).join(', ')+' et '+v[v.length-1]:v[0]||'Revoir'}}
+const titreNet=t=>{let r=t.replace(/^(?:sous-)?(?:section|chapitre|titre|partie|paragraphe|séance|leçon|§)\s*(?:[ivx]+|\d+|1er|préliminaire|premi\S+|second\S*)?(?:\s*(?:et|à)\s*\d+)?\s*[-–—:.)]+\s*/i,'').replace(/^(?:[IVX]+|[A-H]|\d+)\s*[-–—:.)]+\s*/,'').trim();if(r.length<5)r=t;const[a,z]=r.split(/(?=, et la suite$)/);return cap(a===a.toUpperCase()?a.toLowerCase():a)+(z||'')};
 
 /* Répartir ce qui reste jusqu'aux partiels. Recalculé à chaque fois : un retard se rattrape tout seul sur les jours suivants.
    exams : {id,day} ; work : {exam,id,min} dans l'ordre ; cap(jour) : minutes possibles. */
@@ -81,4 +91,4 @@ function planify(exams,work,cap,from=today()){const E=exams.filter(e=>e.day>from
    const w=q[e.id][0],m=Math.min(w.min,c,60);if(m<30&&w.min>m)break;const prev=out.find(o=>o.id===w.id);prev?prev.min+=m:out.push({...w,min:m});w.min-=m;c-=m;if(w.min<=0)q[e.id].shift()}
   if(out.length)days[d]=out}
  const missing={};for(const e of E)if(left(e.id)>0)missing[e.id]=left(e.id);return{days,missing}}
-if(typeof module!=='undefined')module.exports={freeSlot,detectParts,advance,review,planify,parseQuick,occurs,clashes,lanes,streak,iso,addDays,monday,heure,duree,mins,hhmm,rank,longDay,plain,tint};
+if(typeof module!=='undefined')module.exports={regroup,partMin,seance,titreNet,etapes,freeSlot,detectParts,advance,review,planify,parseQuick,occurs,clashes,lanes,streak,iso,addDays,monday,heure,duree,mins,hhmm,rank,longDay,plain,tint};
