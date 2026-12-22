@@ -21,7 +21,7 @@ const Store={
  set(id,patch){const x=this.items.get(id);if(!x)return false;const{id:_,...p}=patch;this.put(x.kind,{...x.data,...p},id);return true},
  del(id,back=false){const x=this.items.get(id);if(!x)return false;const n={...x,deleted:!back,u:Math.max(Date.now(),x.u+1),dirty:1};this.items.set(id,n);this.write(n);return true},
  write(x){this.tx('items','readwrite',s=>s.put(x)).catch(()=>this.emit('full'));this.emit('change',x);clearTimeout(this.t);this.t=setTimeout(()=>this.sync(),700)},
- on(f){this.listeners.push(f)},emit(e,x){for(const f of this.listeners)f(e,x)},
+ rev:0,on(f){this.listeners.push(f)},emit(e,x){if(e!=='state')this.rev++;for(const f of this.listeners)f(e,x)},
  setState(s){if(this.state!==s){this.state=s;this.emit('state')}},
 
  /* --- Compte et synchronisation --- */
