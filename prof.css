@@ -69,3 +69,11 @@ mark.cle{color:inherit;background:linear-gradient(var(--mk),var(--mk)) no-repeat
 @media(prefers-reduced-motion:reduce){.neuf .st,.prep i,.attend i{animation:none}mark.cle{transition:none}.soleil,.voie.fait{transition:none}}
 
 @media(max-width:700px){.top.quad .btn{flex:1 1 40%}}
+/* Le téléphone passe devant le soleil : la séance attend. */
+.lune{fill:#2b3350;opacity:0;transform:translate(30px,-12px);transition:transform 1.1s cubic-bezier(.3,0,.2,1),opacity .4s}.tel .lune{opacity:1;transform:none}
+.scene.pf .ciel::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(#141b3a,#26345f 48%,#56608c);transition:opacity 1.1s}.scene.tel .ciel::after{opacity:.94}.scene.pf .corps,.scene.pf .barre{transition:opacity .6s}.scene.tel .corps{opacity:.2;pointer-events:none}.scene.tel .barre{opacity:0;pointer-events:none}.scene.tel .reste,.scene.tel .etp{color:rgba(255,255,255,.94)}
+.pose{position:absolute;z-index:3;left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));transform:translate(-50%,0);width:min(420px,calc(100% - 40px));padding:26px 28px 24px;border-radius:26px;text-align:center;background:var(--papier);box-shadow:0 30px 80px -20px rgba(8,12,30,.6)}
+.pose h2{font-size:21px;line-height:27px;font-weight:650;letter-spacing:-.012em}.pose p{margin:6px 0 20px;color:var(--s)}.pose p span{display:block}.pose .btn{height:44px;padding:0 22px;border-radius:22px;font-size:16px}.scene.pf[data-etape=fin] .reste,.scene.pf[data-etape=fin] .etp{color:rgba(255,255,255,.95)}
+@media(prefers-color-scheme:dark){.lune{fill:#0d1120}}
+@media(prefers-reduced-motion:reduce){.lune,.scene.pf .ciel::after,.scene.pf .corps,.scene.pf .barre{transition:none}}
+.tel-h{margin:26px 0 10px;font-size:17px;line-height:22px;font-weight:600}.tel-p{margin-top:10px}a.btn{color:inherit;display:inline-flex;align-items:center;text-decoration:none}
