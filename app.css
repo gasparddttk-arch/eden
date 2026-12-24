@@ -211,3 +211,5 @@ main{background:radial-gradient(52% 46% at 96% 2%,color-mix(in srgb,var(--h1) va
 
 .accord.note{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:16px 18px}.accord.note>div:first-child{flex:1 1 300px}.accord.note h2{font-size:16px;line-height:21px}.accord.note p{margin:3px 0 0;font-size:14px;max-width:62ch}.accord.note .half{gap:8px}.accord.bleu{background:color-mix(in srgb,var(--blue,#0a7aff) 9%,var(--card))}
 @media(max-width:700px){.accord.note .half{width:100%;flex-direction:column-reverse;align-items:stretch}.accord.note .half .btn{justify-content:center;text-align:center}}
+.vx{height:6px;border-radius:3px;background:color-mix(in srgb,var(--blue) 16%,transparent);overflow:hidden;margin-top:14px}.vx i{display:block;height:100%;border-radius:3px;background:var(--blue);transform-origin:left;transition:transform .9s linear}.vxs{margin-top:14px}.vxt{margin-top:8px;font-variant-numeric:tabular-nums}.vxe{margin-top:8px;color:var(--red)}@media(prefers-reduced-motion:reduce){.vx i{transition:none}}
+@media(prefers-color-scheme:dark){.seg button.on::before{background:#55565c}}
