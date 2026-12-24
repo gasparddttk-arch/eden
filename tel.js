@@ -44,6 +44,20 @@ setInterval(()=>Tel.suivre(),1000);
 /* Pendant qu'on travaille sur le Mac, le signal doit arriver vite. */
 setInterval(()=>{if(MAC&&Store.get('tel')&&(Timer.run||Timer.tel||S?.debut))Store.sync()},4000);
 
+/* --- Ce que macOS laisse faire à Eden --- */
+let ACCES=null;
+const DROITS={whatsapp:['WhatsApp','Lire tes messages pour le récap'],accessibilite:['Contrôle des apps','Cliquer et taper à ta place'],ecran:['Écran','Voir ce que tu regardes'],micro:['Micro','T\'écouter'],voix:['Reconnaissance vocale','Comprendre ce que tu dis'],notifs:['Notifications','Te prévenir sans parler'],rappels:['Rappels','Recevoir tes ordres depuis l\'iPhone']};
+const coupes=()=>(ACCES||[]).filter(x=>!x.ok&&DROITS[x.k]&&!(x.k==='whatsapp'&&!mPrefs().wa));
+const accesBlock=()=>{if(!MAC||!ACCES)return'';const L=coupes();return`<section class="block" id="acces"><h2>Accès donnés par macOS</h2>${L.length?L.map(x=>`<div class="doc"><div class="b"><b>${DROITS[x.k][0]}</b><small>${DROITS[x.k][1]}</small></div><button class="btn go" data-t="acces" data-k="${x.k}">Rendre l'accès</button></div>`).join(''):'<p class="sub">Eden a tous ses accès. Elle revérifie à chaque lancement, et te prévient si macOS en coupe un.</p>'}</section>`};
+/* Sur l'accueil, seulement quand quelque chose est coupé. Les notifications ont déjà leur solution de secours. */
+const accesNote=()=>{const L=coupes().filter(x=>x.k!=='notifs');if(!MAC||!L.length)return'';const un=L.length===1;return`<div class="accord note"><div><h2>${un?L[0].k==='whatsapp'?'macOS empêche Eden de lire WhatsApp':`macOS a coupé un accès : ${DROITS[L[0].k][0].toLowerCase()}`:`macOS a coupé ${L.length} accès d'Eden`}</h2><p>${un&&L[0].k==='whatsapp'?'Ton récap ne voit plus tes messages.':'Une partie de ses fonctions ne marche plus.'}</p></div>${un?`<button class="btn" data-t="acces" data-k="${L[0].k}">Rendre l'accès</button>`:'<button class="btn" data-go="reglages">Voir</button>'}</div>`};
+T_.acces=d=>native({type:'acces',k:d.k});
+addEventListener('focus',()=>{if(MAC&&coupes().length)native({type:'acces'})});
+
+/* --- Moins de trois semaines avant les partiels et aucun programme : l'accueil le dit, une fois par jour --- */
+const partielNote=()=>{if(prog().on||Store.get('reglages')?.progTard===today())return'';const e=examPlan().ex[0];if(!e)return'';const j=Math.round((dateOf(e.at)-dateOf(today()))/864e5);if(j>21||!choixInitial().size)return'';return`<div class="accord note bleu"><div><h2>${j===1?'Tes partiels commencent demain':`Tes partiels commencent dans ${j} jours`}</h2><p>Aucune séance n'est placée. Eden découpe tes cours et les cale autour de ce que tu as déjà. Tu ajustes avant de valider.</p></div><div class="half"><button class="btn" data-t="tard">Pas aujourd'hui</button><button class="btn go" data-p="prog">Préparer mon programme</button></div></div>`};
+T_.tard=()=>{setPref({progTard:today()});later()};
+
 /* --- Vitesse et gestes retenus (Mac) --- */
 let RETENUS=null;
 const secs=ms=>ms<1000?'moins d\'une seconde':`${(ms/1000).toFixed(ms<1e4?1:0).replace('.',',')} s`;
