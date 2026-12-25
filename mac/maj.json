@@ -1,1 +1,11 @@
-{"version":"5.7","file":"eden-5.7.bin","notes":["Une nouvelle voix, celle que tu as choisie : à installer dans Réglages, Voix d'Eden. Elle tourne sur ton Mac.","Elle lit enfin comme on parle : heures, prix, dates, sigles et abréviations.","WhatsApp : elle écrit dans les conversations et te laisse appuyer sur Envoyer, ou envoie à plusieurs avec un seul accord.","Ne pas répondre à temps ne compte plus comme un refus.","Demande n'importe quel groupe WhatsApp par son nom, même silencieux depuis des mois.","Les mises à jour ne coupent plus tes autorisations."]}
+{
+  "version": "5.8",
+  "file": "eden-5.8.bin",
+  "notes": [
+    "WhatsApp : écrire un message ne fait plus planter Eden, et le texte reste dans la conversation sans partir.",
+    "Voix : chaque phrase est fabriquée en entier avant d'être jouée, pour supprimer les coupures au milieu des mots.",
+    "Chaque mise à jour s'essaie d'abord sur ton Mac : clavier, écrans, voix. Si l'essai rate, l'ancienne version reste.",
+    "Écrans : les textes longs et les petites fenêtres ne débordent plus, et une donnée abîmée ne bloque plus une page.",
+    "Sans internet, Eden attend qu'il revienne, puis termine ton récap et tes leçons."
+  ]
+}
