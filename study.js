@@ -69,7 +69,7 @@ Object.assign(A,{wstart(){Morph.key=null;shut();go('reviser');setTimeout(()=>A.t
  timer(){const fresh=!Timer.run&&Timer.left===Timer.total&&!Timer.pause;Timer.toggle();if(fresh&&route.v==='reviser')studyFocus()},tstop(){Timer.stop()},
  study(){const d=Store.get(route.id);startStudy(d.subject,d.id,null)},
  oral(){const g=draft.genre||GENRES[0],s=subj($('[data-essai-form] [name=subject]').value),t=$('#e-sujet').value.trim();order(`Entraîne-moi à l'oral à la méthode : ${g}${s?', en '+s.name:''}.${t?` Sujet : ${t}`:' Choisis un sujet dans mes fiches de TD.'}`)},
- redo(){const x=Store.get(route.id);draft={genre:x.genre,subject:x.subject,sujet:x.sujet,pb:x.pb,plan:x.plan};go('methodo')}});
+ redo(){const x=Store.get(route.id);if(!x)return;draft={genre:x.genre,subject:x.subject,sujet:x.sujet,pb:x.pb,plan:x.plan};go('methodo')}});
 function studyFocus(){if(Timer.doc&&Store.get(Timer.doc)?.file){const p=Timer.part&&Store.get(Timer.part);go('doc',{id:Timer.doc,at:p&&!p.flow?p.page:p?p.title:undefined});focusOn()}else{focusOn();go('focus')}}
 function startStudy(subject,doc,part){if(!Timer.run){Object.assign(Timer,{subject:subject||'',doc:doc||null,part:part||null});if(Timer.pause)Timer.set(Timer.len);Timer.toggle()}if(route.v==='doc')focusOn();else studyFocus()}
 function sendEssai(f){const d=Object.fromEntries(new FormData(f));if(!d.sujet.trim()||!(d.pb+d.plan).trim())return toast('Écris le sujet et au moins une piste');const id=Store.put('essai',{genre:draft.genre||GENRES[0],subject:d.subject||null,sujet:d.sujet.trim(),pb:d.pb.trim(),plan:d.plan.trim(),retour:'',at:Date.now()});draft={};order(`Critique mon entraînement de méthodo (id ${id}).`);go('methodo',{id})}
