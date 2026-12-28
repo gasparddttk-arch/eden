@@ -1,12 +1,1 @@
-{
-  "version": "5.8.1",
-  "file": "eden-5.8.1.bin",
-  "notes": [
-    "WhatsApp : écrire un message ne fait plus planter Eden, et le texte reste dans la conversation sans partir.",
-    "Voix : chaque phrase est fabriquée en entier avant d'être jouée, sans coupure, et elle arrive plus vite.",
-    "Gmail a 45 secondes pour se connecter au lieu de 5. S'il échoue encore, Eden te dit s'il est lent ou s'il faut le reconnecter.",
-    "Chaque mise à jour s'essaie d'abord sur ton Mac : clavier, écrans, voix. Si l'essai rate, l'ancienne version reste.",
-    "Écrans : les textes longs et les petites fenêtres ne débordent plus, et une donnée abîmée ne bloque plus une page.",
-    "Sans internet, Eden attend qu'il revienne, puis termine ton récap et tes leçons."
-  ]
-}
+{"version":"5.9.1","file":"eden-5.9.1.bin","notes":["Mains libres : ⌘ droite et ⌥ ensemble. Eden t'écoute en continu et te dit à voix haute ce qu'elle fait. Les mêmes touches coupent.","Une carte à la fin de chaque tâche : c'est fait, pas fait, ou « je n'y arrive pas », avec la raison et un bouton pour réessayer.","Demander un message WhatsApp ne fait plus planter Eden.","Sa voix ne se coupe plus au milieu d'une phrase, et elle démarre plus vite.","Gmail a le temps de se connecter, même quand ta connexion est lente.","Chaque mise à jour s'essaie d'abord sur ton Mac. Si quelque chose casse, l'ancienne version reste."]}

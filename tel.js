@@ -64,6 +64,11 @@ const secs=ms=>ms<1000?'moins d\'une seconde':`${(ms/1000).toFixed(ms<1e4?1:0).r
 const gestesBlock=()=>{if(!MAC)return'';const g=RETENUS;if(!g)return'';const a=g.avant,b=g.apres;return`<section class="block"><h2>Gestes et vitesse</h2><p class="sub">${b?.n?`Un ordre à l'écran prend ${secs(b.ms)} en général${b.n<8?`, sur ${b.n} seulement pour l'instant`:''}.${a?.n?` Avant la 5.6 : ${secs(a.ms)}.`:''}`:a?.n?`Avant la 5.6, un ordre à l'écran prenait ${secs(a.ms)} en général. La nouvelle mesure arrive avec tes prochains ordres.`:'Eden mesure ses ordres à l\'écran à partir de maintenant.'}</p>${g.l.length?`<p class="sub" style="margin-top:12px">Elle sait refaire ces ordres sans réfléchir :</p>${g.l.map(x=>`<div class="doc"><div class="b"><b>${h(x.o)}</b><small>${x.n} étape${x.n>1?'s':''}${x.u?`, refait ${x.u} fois, ${secs(x.ms)}`:', pas encore refait'}</small></div><button class="btn" data-t="oublier" data-k="${h(x.k)}">Oublier</button></div>`).join('')}`:'<p class="sub">Elle retient seule un ordre réussi du premier coup, sauf s\'il envoie, supprime ou dépend du jour.</p>'}</section>`};
 T_.oublier=d=>native({type:'gestes',oublie:d.k});
 
+/* --- Mains libres (Mac) --- */
+let LIBRE=null;
+const libreBlock=()=>{if(!MAC||!LIBRE)return'';const o=LIBRE.on;return`<section class="block" id="libre"><h2>Mains libres</h2><p class="sub">${o?'Eden t\'écoute en continu et te dit à voix haute ce qu\'elle fait.':'Eden t\'écoute sans que tu tiennes la touche, et te dit à voix haute ce qu\'elle fait.'} Appuie sur ${h(LIBRE.touches)} ensemble, puis relâche : les mêmes touches l'allument et le coupent.</p><p class="sub" style="margin-top:8px">Quand un film, de la musique ou un appel joue sur ton Mac, commence par «\u00a0Eden\u00a0». Le micro se coupe seul si l'écran se verrouille, ou après trente minutes sans un mot.</p><div class="act"><button class="btn ${o?'':'go'}" data-t="libre">${o?'Couper':'Allumer'}</button></div></section>`};
+T_.libre=()=>native({type:'libre',on:!LIBRE?.on});
+
 /* --- La voix d'Eden, fabriquée sur le Mac --- */
 let VOIX=null;
 const attend=s=>`${Math.max(.1,s).toFixed(1).replace('.',',')} s`;
